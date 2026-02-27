@@ -35,7 +35,7 @@ class PressureWebServer:
 
         while True:
             try:
-                if poller.poll(100): # Wait 100ms
+                if poller.poll(0): # Non-blocking check
                     data, addr = udps.recvfrom(1024)
                     # DNS response: copy ID, set QR=1, AA=1, code=0, 1 answer
                     # This is a very minimal "redirect all" responder
