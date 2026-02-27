@@ -165,7 +165,8 @@ class MenuSystem:
             s[k] = max(0.0, min(100.0, s[k] + dir * 0.1))
         elif self.current_screen == self.SETPOINT_VOLTAGE:
             if self.edit_index == 0:
-                s['setpoint'] = max(0, min(5000, s['setpoint'] + dir * 50))
+                # Setpoint adjustment for Bar (0.05 bar steps)
+                s['setpoint'] = max(0.0, min(12.0, s['setpoint'] + dir * 0.05))
             elif self.edit_index == 1:
                 s['minVoltage'] = max(0.0, min(s['maxVoltage'] - 0.1, s['minVoltage'] + dir * 0.1))
             elif self.edit_index == 2:
@@ -181,14 +182,14 @@ class MenuSystem:
         self.lcd.clear()
         if self.current_screen == self.HOME:
             self.lcd.move_to(0, 0)
-            self.lcd.putstr("P: {:.1f} PSI".format(self.state['pressure']))
+            self.lcd.putstr("P: {:.2f} Bar".format(self.state['pressure']))
             self.lcd.move_to(0, 1)
             self.lcd.putstr("Out: {:.1f}V".format(self.state['controlVoltage']))
             self.lcd.move_to(0, 2)
             status = "ACTIVE" if self.state['systemActive'] else "IDLE"
             self.lcd.putstr("Status: {}".format(status))
             self.lcd.move_to(0, 3)
-            self.lcd.putstr("SP: {} PSI".format(self.settings['setpoint']))
+            self.lcd.putstr("SP: {:.2f} Bar".format(self.settings['setpoint']))
 
         elif self.current_screen == self.VESSEL_SIZE:
             self.lcd.move_to(0, 0)
@@ -216,7 +217,7 @@ class MenuSystem:
             self.lcd.putstr("-- SETPOINT/VOLT --")
             self.lcd.move_to(0, 1)
             s_sel = ">" if self.edit_index == 0 else " "
-            self.lcd.putstr("{}SP: {} PSI".format(s_sel, self.settings['setpoint']))
+            self.lcd.putstr("{}SP: {:.2f} Bar".format(s_sel, self.settings['setpoint']))
             self.lcd.move_to(0, 2)
             mi_sel = ">" if self.edit_index == 1 else " "
             self.lcd.putstr("{}MinV: {:.1f}V".format(mi_sel, self.settings['minVoltage']))

@@ -94,7 +94,7 @@ class PressureWebServer:
     <div class="container">
         <h1>Pressure Control System</h1>
         <div id="status" class="stat">--</div>
-        <div class="stat">Pressure: <span id="pressure">0</span> PSI</div>
+        <div class="stat">Pressure: <span id="pressure">0</span> Bar</div>
         <div class="stat">Output: <span id="voltage">0</span> V</div>
         <div style="width:100%"><canvas id="chart"></canvas></div>
     </div>
@@ -102,7 +102,7 @@ class PressureWebServer:
         const ctx = document.getElementById('chart').getContext('2d');
         const chart = new Chart(ctx, {
             type: 'line',
-            data: { labels: [], datasets: [{ label: 'Pressure (PSI)', data: [], borderColor: 'blue', fill: false }] },
+            data: { labels: [], datasets: [{ label: 'Pressure (Bar)', data: [], borderColor: 'blue', fill: false }] },
             options: { scales: { y: { beginAtZero: true } } }
         });
         function update() {
@@ -149,7 +149,7 @@ class PressureWebServer:
                 if key in self.settings:
                     # Basic validation and safety clamping
                     if key == 'setpoint':
-                        self.settings[key] = max(0, min(5000, float(val)))
+                        self.settings[key] = max(0.0, min(12.0, float(val)))
                     elif key in ['kp', 'ki', 'kd']:
                         self.settings[key] = max(0.0, min(100.0, float(val)))
                     elif key in ['minVoltage', 'maxVoltage']:

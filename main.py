@@ -14,7 +14,7 @@ settings = {
     'kp': 2.0,
     'ki': 0.5,
     'kd': 0.1,
-    'setpoint': 1000,     # PSI
+    'setpoint': 1.5,      # Bar
     'minVoltage': 1.0,    # V (Sensor floor)
     'maxVoltage': 5.0,    # V (Sensor ceiling)
     'tankVolume': 8.0     # Liters (Clamped to max 8)
@@ -74,7 +74,8 @@ async def control_loop():
 
         # 1. Update Sensor
         state['pressure'] = sensor.update()
-        state['pressurePercent'] = (state['pressure'] / 5000.0) * 100.0
+        # Scale percent to the 0-12 bar full range
+        state['pressurePercent'] = (state['pressure'] / 12.0) * 100.0
 
         # 2. Run PID if active
         if state['systemActive']:
