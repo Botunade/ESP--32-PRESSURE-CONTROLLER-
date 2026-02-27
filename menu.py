@@ -157,7 +157,8 @@ class MenuSystem:
     def _adjust_value(self, dir):
         s = self.settings
         if self.current_screen == self.VESSEL_SIZE:
-            s['tankVolume'] = max(1, min(1000, s['tankVolume'] + dir * 10))
+            # Enforce 0-8L clamping as per new requirements
+            s['tankVolume'] = max(0.0, min(8.0, s['tankVolume'] + dir * 0.5))
         elif self.current_screen == self.PID_PARAMS:
             keys = ['kp', 'ki', 'kd']
             k = keys[self.edit_index]

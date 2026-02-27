@@ -9,6 +9,7 @@ class PressureWebServer:
         self.settings = settings
         self.state = state
         self.ap = None
+        self.activity_callback = None
 
     def setup_ap(self, ssid="PressureControl", password="password123"):
         self.ap = network.WLAN(network.AP_IF)
@@ -125,6 +126,9 @@ class PressureWebServer:
         await self.send_response(writer, "200 OK", "text/html", html)
 
     async def send_json_data(self, writer):
+        if self.activity_callback:
+            self.activity_callback()
+
         data = {
             "pressure": self.state['pressure'],
             "controlVoltage": self.state['controlVoltage'],
@@ -154,6 +158,8 @@ class PressureWebServer:
                             self.settings[key] = max(0.0, v)
                         elif key == 'maxVoltage' and v > self.settings['minVoltage']:
                             self.settings[key] = min(5.0, v)
+                    elif key == 'tankVolume':
+                        self.settings[key] = max(0.0, min(8.0, float(val)))
 
             await self.send_response(writer, "200 OK", "text/plain", "OK")
         except:

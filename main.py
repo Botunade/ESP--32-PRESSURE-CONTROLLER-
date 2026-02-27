@@ -6,6 +6,7 @@ from sensor import PressureSensor
 from pid import PIDController
 from menu import I2cLcd, Keypad, MenuSystem
 from webserver import PressureWebServer
+from wifi_led import WiFiStatusLED
 
 # --- Configuration & State ---
 # SystemSettings: Holds configuration
@@ -16,7 +17,7 @@ settings = {
     'setpoint': 1000,     # PSI
     'minVoltage': 1.0,    # V (Sensor floor)
     'maxVoltage': 5.0,    # V (Sensor ceiling)
-    'tankVolume': 100     # Liters
+    'tankVolume': 8.0     # Liters (Clamped to max 8)
 }
 
 # SystemState: Holds runtime data
@@ -51,8 +52,12 @@ output_pwm = PWM(Pin(18), freq=1000)
 pid = PIDController(settings['kp'], settings['ki'], settings['kd'],
                     sample_time_ms=100, out_min=0, out_max=1023)
 
+# WiFi Status LED (Pin D2)
+wifi_led = WiFiStatusLED(2)
+
 # Web Server
 server = PressureWebServer(settings, state)
+server.activity_callback = wifi_led.trigger_pulse
 
 # Menu System
 menu = MenuSystem(lcd, keypad, settings, state)
@@ -99,6 +104,12 @@ async def menu_task():
         menu.update()
         await asyncio.sleep_ms(50)
 
+async def wifi_led_task():
+    """Updates the WiFi status LED."""
+    while True:
+        wifi_led.update(server.ap)
+        await asyncio.sleep_ms(50)
+
 async def main():
     print("Starting Pressure Control System...")
 
@@ -108,6 +119,7 @@ async def main():
     # Start Tasks
     asyncio.create_task(control_loop())
     asyncio.create_task(menu_task())
+    asyncio.create_task(wifi_led_task())
 
     # Start Web Server (This blocks the main coroutine)
     await server.start()
